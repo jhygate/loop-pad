@@ -1,3 +1,32 @@
+@property --progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --delete {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+#pad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 480px;
+  margin: 20px auto;
+}
+
+#metronome {
+  grid-column: 2;
+}
+
+.app-header,
+.pad-status {
+  display: none;
+}
+
 .pad-container {
   width: 200px;
   height: 200px;
@@ -11,7 +40,7 @@
 .delete-bar {
   position: absolute;
   inset: 0;
-  background: linear-gradient(red, red) left/0 100% no-repeat;
+  background: linear-gradient(red, red) left/var(--delete) 100% no-repeat;
   animation-name: deleteFill;
   animation-timing-function: linear;
   pointer-events: none;
@@ -19,8 +48,8 @@
 }
 
 @keyframes deleteFill {
-  from { background-size: 0    100%; }
-  to   { background-size: 100% 100%; }
+  from { --delete: 0%; }
+  to   { --delete: 100%; }
 }
 
 .pad-header {
@@ -56,12 +85,12 @@
 
 .pad-progress {
   height: 10%;
-  background: linear-gradient(red, red) left/0 100% no-repeat;
+  background: linear-gradient(red, red) left/var(--progress) 100% no-repeat;
 }
 
 @keyframes progressFill {
-  from { background-size: var(--start, 0) 100%; }
-  to   { background-size: 100% 100%; }
+  from { --progress: 0%; }
+  to   { --progress: 100%; }
 }
 
 .pad-icons {
@@ -70,4 +99,52 @@
   justify-content: space-around;
   color: #333;
   font-size: 24px;
+}
+
+#skin-menu {
+  padding: 12px;
+  min-width: 180px;
+}
+
+.skin-menu-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.skin-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.skin-option[aria-pressed="true"] {
+  font-weight: bold;
+  outline: 2px solid currentColor;
+}
+
+.skin-swatch {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 2px solid #000;
+  background: #fff;
+}
+
+.skin-swatch-brutal {
+  border-width: 3px;
+  box-shadow: 3px 3px 0 #000;
+  background: linear-gradient(#ff3366, #ff3366) top / 60% 4px no-repeat, #fff;
+}
+
+.skin-swatch-rings {
+  border-radius: 50%;
+  border-width: 3px;
+  box-shadow: 3px 3px 0 #000;
+  background: conic-gradient(#ff3366 65%, #fff 0);
 }

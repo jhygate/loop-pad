@@ -6,6 +6,7 @@ import { saveMetronome } from "@/persistence.js";
 
 export class MetronomeView {
   private readonly dialog: HTMLDialogElement;
+  private readonly padElement: HTMLElement;
   private readonly labelElement: HTMLElement;
   private readonly iconElement: HTMLElement;
   private readonly progressElement: HTMLElement;
@@ -15,7 +16,7 @@ export class MetronomeView {
 
   constructor(container: HTMLElement, private readonly metronome: Metronome) {
     container.innerHTML = `
-      <div class="pad-container">
+      <div class="pad-container metronome">
         <div class="pad-header">
           <div class="pad-number" data-role="bpm"></div>
         </div>
@@ -24,6 +25,7 @@ export class MetronomeView {
       </div>
     `;
 
+    this.padElement = container.querySelector<HTMLElement>(".pad-container");
     this.labelElement = container.querySelector<HTMLElement>('[data-role="bpm"]');
     this.iconElement = container.querySelector<HTMLElement>('[data-role="icon"]');
     this.progressElement = container.querySelector<HTMLElement>('[data-role="progress"]');
@@ -78,6 +80,7 @@ export class MetronomeView {
 
   private render() {
     this.labelElement.textContent = `${this.metronome.currentBpm} BPM`;
+    this.padElement.dataset.state = this.metronome.isRunning ? "playing" : "recorded";
 
     const icon = settingsPressed.value ? "settings" : this.metronome.isRunning ? pauseIcon : playIcon;
     if (icon !== this.renderedIcon) {

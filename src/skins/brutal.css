@@ -1,0 +1,321 @@
+:root:is([data-skin="brutal"], [data-skin="rings"]) {
+  --ink: #0a0a0a;
+  --paper: #fafafa;
+  --hot: #ff3366;
+  --go: #66ff99;
+  --hot-tint: #ffe6ee;
+  --go-tint: #e6fff2;
+  --used-tint: #f0f0f0;
+}
+
+:root:is([data-skin="brutal"], [data-skin="rings"]) body {
+  margin: 0;
+  padding: 30px 16px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .app-header {
+  display: block;
+  max-width: 640px;
+  margin: 0 auto 36px;
+  padding: 24px 32px;
+  box-sizing: border-box;
+  text-align: center;
+  background: var(--ink);
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--hot);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .app-title {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-size: clamp(36px, 10vw, 72px);
+  font-weight: 900;
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .app-subtitle {
+  margin: 8px 0 0;
+  font-size: clamp(13px, 3vw, 20px);
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--hot);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) #pad-grid {
+  max-width: 640px;
+  gap: clamp(12px, 3vw, 22px);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) #pad-grid > div {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #fff;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) #pad-grid > div:hover .pad-container {
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) #pad-grid > div:active .pad-container {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container:is([data-state="recording"], [data-state="waiting-to-end-recording"]) {
+  background: var(--hot-tint);
+  border-color: var(--hot);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="playing"] {
+  background: var(--go-tint);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="recorded"] {
+  background: var(--used-tint);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container.metronome {
+  background: #fff;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container.metronome[data-state="playing"] {
+  background: var(--go-tint);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-number {
+  font-family: Inter, sans-serif;
+  font-weight: 900;
+  font-size: max(14px, 11cqw);
+  opacity: 0.3;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container.metronome .pad-number {
+  font-size: max(12px, 8cqw);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 32cqw;
+  color: var(--ink);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-icon:not(.greyed) svg circle {
+  fill: var(--hot);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-icon.greyed {
+  color: #c8c8c8;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-icon.greyed svg circle {
+  fill: #c8c8c8;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-status {
+  display: block;
+  font-size: max(8px, 5.5cqw);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="empty"] .pad-status::before { content: "Empty"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="armed"] .pad-status::before { content: "Armed"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="waiting-to-record"] .pad-status::before { content: "Get ready"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="recording"] .pad-status::before { content: "Recording"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="waiting-to-end-recording"] .pad-status::before { content: "Finishing"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="processing-recording"] .pad-status::before { content: "Processing"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="recorded"] .pad-status::before { content: "Ready"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="waiting-to-play"] .pad-status::before { content: "Queued"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container[data-state="playing"] .pad-status::before { content: "Playing"; }
+:is([data-skin="brutal"], [data-skin="rings"]) .pad-container.metronome[data-state] .pad-status::before { content: "Click"; }
+
+:is([data-skin="brutal"], [data-skin="rings"]) .toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 36px auto 0;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .toolbar button {
+  padding: 12px 18px;
+  border: 3px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .toolbar button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .toolbar button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) #skin-button {
+  background: var(--go);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) dialog {
+  border: 4px solid var(--ink);
+  padding: 24px;
+  box-shadow: 12px 12px 0 var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+  color: var(--ink);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) dialog::backdrop {
+  background: rgb(10 10 10 / 0.7);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) dialog :is(input:not([type="checkbox"], [type="range"]), select, button) {
+  border: 3px solid var(--ink);
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: 700;
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) dialog input[type="checkbox"] {
+  accent-color: var(--go);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) dialog input[type="range"] {
+  accent-color: var(--hot);
+}
+
+[data-skin="brutal"] .pad-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: auto;
+  padding: 6cqw 7cqw;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+[data-skin="brutal"] .pad-looping {
+  font-size: max(14px, 10cqw);
+}
+
+[data-skin="brutal"] .pad-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4.5cqw 0;
+  background: var(--ink);
+  color: #fff;
+}
+
+[data-skin="brutal"] .pad-container:is([data-state="recording"], [data-state="waiting-to-end-recording"], [data-state="waiting-to-record"]) .pad-status {
+  background: var(--hot);
+}
+
+[data-skin="brutal"] .pad-container:is([data-state="playing"], [data-state="waiting-to-play"]) .pad-status {
+  background: var(--go);
+  color: var(--ink);
+}
+
+[data-skin="brutal"] .pad-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(var(--hot), var(--hot)) left / var(--progress) 100% no-repeat;
+}
+
+[data-skin="brutal"] .delete-bar {
+  z-index: 1;
+  background: linear-gradient(var(--hot), var(--hot)) left / var(--delete) 100% no-repeat;
+  opacity: 0.45;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) #skin-menu {
+  padding: 20px;
+  min-width: 220px;
+  border: 4px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 10px 10px 0 var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) #skin-menu::backdrop {
+  background: rgb(10 10 10 / 0.4);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .skin-menu-title {
+  margin-bottom: 12px;
+  font-family: Inter, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .skin-option {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: 700 13px "Space Grotesk", sans-serif;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--ink);
+  outline: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .skin-option:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .skin-option[aria-pressed="true"] {
+  background: var(--go);
+}

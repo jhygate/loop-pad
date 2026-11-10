@@ -1,0 +1,81 @@
+[data-skin="rings"] .pad-container {
+  --ring: 8cqw;
+  border-radius: 50%;
+}
+
+[data-skin="rings"] .pad-container::before {
+  content: "";
+  position: absolute;
+  inset: var(--ring);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-skin="rings"] .pad-progress {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  border-radius: 50%;
+  background: conic-gradient(var(--hot) var(--progress), rgb(10 10 10 / 0.08) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring) + 0.5px));
+}
+
+[data-skin="rings"] .pad-container:is([data-state="recording"], [data-state="waiting-to-end-recording"]) .pad-progress {
+  background: var(--hot);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+[data-skin="rings"] .pad-container.metronome .pad-progress {
+  background: conic-gradient(var(--ink) var(--progress), rgb(10 10 10 / 0.08) 0);
+}
+
+[data-skin="rings"] .delete-bar {
+  border-radius: 50%;
+  background: conic-gradient(var(--hot) var(--delete), transparent 0);
+  opacity: 0.45;
+  z-index: 2;
+}
+
+[data-skin="rings"] .pad-header {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  display: block;
+}
+
+[data-skin="rings"] .pad-number {
+  position: absolute;
+  top: 19%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: max(12px, 9cqw);
+}
+
+[data-skin="rings"] .pad-container.metronome .pad-number {
+  font-size: max(10px, 7cqw);
+}
+
+[data-skin="rings"] .pad-icon {
+  font-size: 26cqw;
+}
+
+[data-skin="rings"] .pad-status {
+  position: absolute;
+  top: 65%;
+  left: 0;
+  right: 0;
+  opacity: 0.55;
+  font-size: max(7px, 5cqw);
+}
+
+[data-skin="rings"] .pad-looping {
+  position: absolute;
+  bottom: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: max(10px, 8cqw);
+}

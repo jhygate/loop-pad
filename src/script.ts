@@ -3,6 +3,7 @@ import { SettingsModal } from "@/settings/settings-modal.js";
 import { getStream } from "@/audio-helpers.js";
 import { Metronome } from "@/metronome/metronome.js";
 import { MetronomeView } from "@/metronome/metronome-view.js";
+import { initSkinPicker } from "@/skins/skins.js";
 import { loadMetronome, loadPadState, loadRecordings, rebuildBuffer } from "@/persistence.js";
 
 declare global {
@@ -49,6 +50,8 @@ class App {
       this.pads);
   }
 }
+
+initSkinPicker("skin-menu");
 
 window.app = new App();
 window.app.init();

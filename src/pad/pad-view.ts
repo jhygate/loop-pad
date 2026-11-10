@@ -34,6 +34,7 @@ export type PadViewProps = {
 };
 
 export class PadViewHandler {
+  private readonly containerElement: HTMLElement;
   private readonly numberElement: HTMLElement;
   private readonly loopingElement: HTMLElement;
   private readonly iconElement: HTMLElement;
@@ -53,10 +54,12 @@ export class PadViewHandler {
           <div class="pad-looping" data-role="looping">${loopIcon}</div>
         </div>
         <div class="pad-icon" data-role="icon"></div>
+        <div class="pad-status"></div>
         <div class="pad-progress" data-role="progress"></div>
       </div>
     `;
 
+    this.containerElement = htmlElement.querySelector<HTMLElement>(".pad-container");
     this.numberElement = htmlElement.querySelector<HTMLElement>('[data-role="number"]');
     this.loopingElement = htmlElement.querySelector<HTMLElement>('[data-role="looping"]');
     this.iconElement = htmlElement.querySelector<HTMLElement>('[data-role="icon"]');
@@ -65,6 +68,7 @@ export class PadViewHandler {
   }
 
   public render(props: PadViewProps) {
+    this.containerElement.dataset.state = props.state;
     this.numberElement.textContent = String(props.padNumber);
     this.renderIcon(props.state, props.settingsPressed);
     this.renderLooping(props.looping, props.settings.loopable);
