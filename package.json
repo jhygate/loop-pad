@@ -3,14 +3,13 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "watch": "tsc --watch",
-    "serve": "http-server . -p 8009",
-    "dev": "concurrently \"tsc --watch\" \"http-server . -p 8009\""
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --watch"
   },
   "devDependencies": {
-    "concurrently": "^9.0.0",
-    "http-server": "^14.1.1",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.2",
+    "vite": "^8.3.7"
   }
 }
