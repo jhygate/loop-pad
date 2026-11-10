@@ -33,7 +33,6 @@ export type PadSettings = {
   recordEndBackPct: number;
   playStartBackPct: number;
   playingPressBehavior: "stop" | "restart";
-  loopable: boolean;
   audioThreshold: number;
   thresholdStart: boolean;
   thresholdEnd: boolean;
@@ -71,7 +70,6 @@ const DEFAULT_SETTINGS: PadSettings = {
   recordEndBackPct: 50,
   playStartBackPct: 50,
   playingPressBehavior: "stop",
-  loopable: true,
   audioThreshold: 0,
   thresholdStart: false,
   thresholdEnd: false,
@@ -112,7 +110,7 @@ export class Pad {
   ) {
     this.id = id;
     this.htmlElement = document.getElementById(`pad${id}`);
-    this.viewHandler = new PadViewHandler(this.htmlElement);
+    this.viewHandler = new PadViewHandler(this.htmlElement, () => this.transitionState("toggle-loop"));
     this.audioHandler = new PadAudioHandler(
       stream,
       audioContext,
@@ -158,7 +156,6 @@ export class Pad {
 
   public setSettings(updated: PadSettings) {
     this.settings = updated;
-    if (!updated.loopable) this.stateMachine.disableLooping();
     this.audioHandler.setLooping(this.looping);
     this.audioHandler.setVolume(updated.volume);
     this.audioHandler.prepareInputDevice(updated.inputDeviceId);
@@ -168,7 +165,7 @@ export class Pad {
 
   public restore(settings: PadSettings, looping: boolean, buffer: AudioBuffer | null) {
     this.setSettings(settings);
-    if (!looping) this.stateMachine.disableLooping();
+    this.stateMachine.setLooping(buffer ? looping : true);
     this.audioHandler.setLooping(this.looping);
     if (buffer && this.state === "empty") {
       this.audioHandler.setBuffer(buffer);
@@ -211,7 +208,7 @@ export class Pad {
     if (this.state !== prevState) this.clearPendingSyncTimer();
     plan.apply(this.syncEffects);
 
-    if (event !== "double-press") {
+    if (event !== "toggle-loop") {
       this.audioHandler.handleStateChange(this.state);
     }
 

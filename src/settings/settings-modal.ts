@@ -14,7 +14,6 @@ type SettingsField =
   | { kind: "select"; name: keyof PadSettings; label: string; options: { value: string; label: string }[] };
 
 const FIELDS: SettingsField[] = [
-  { kind: "checkbox", name: "loopable", label: "Loopable" },
   { kind: "checkbox", name: "sync", label: "Sync" },
   {
     kind: "select", name: "startTrigger", label: "Start recording on",

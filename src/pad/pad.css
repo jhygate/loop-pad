@@ -67,7 +67,17 @@
 }
 
 .pad-looping {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
   font-size: 24px;
+  color: lightgrey;
+  cursor: pointer;
+}
+
+.pad-looping[aria-pressed="true"] {
+  color: black;
 }
 
 .pulse {

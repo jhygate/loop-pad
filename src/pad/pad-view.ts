@@ -45,13 +45,13 @@ export class PadViewHandler {
   private deleteBarVisible = false;
   private lastPlaybackStart: number | null = null;
 
-  constructor(htmlElement: HTMLElement) {
+  constructor(htmlElement: HTMLElement, onToggleLoop: () => void) {
     htmlElement.innerHTML = `
       <div class="pad-container">
         <div class="delete-bar" data-role="delete-bar" hidden></div>
         <div class="pad-header">
           <div class="pad-number" data-role="number"></div>
-          <div class="pad-looping" data-role="looping">${loopIcon}</div>
+          <button type="button" class="pad-looping" data-role="looping" aria-label="Loop">${loopIcon}</button>
         </div>
         <div class="pad-icon" data-role="icon"></div>
         <div class="pad-status"></div>
@@ -65,13 +65,18 @@ export class PadViewHandler {
     this.iconElement = htmlElement.querySelector<HTMLElement>('[data-role="icon"]');
     this.deleteBarElement = htmlElement.querySelector<HTMLElement>('[data-role="delete-bar"]');
     this.progressElement = htmlElement.querySelector<HTMLElement>('[data-role="progress"]');
+
+    for (const type of ["pointerdown", "pointerup"]) {
+      this.loopingElement.addEventListener(type, event => event.stopPropagation());
+    }
+    this.loopingElement.addEventListener("click", onToggleLoop);
   }
 
   public render(props: PadViewProps) {
     this.containerElement.dataset.state = props.state;
     this.numberElement.textContent = String(props.padNumber);
     this.renderIcon(props.state, props.settingsPressed);
-    this.renderLooping(props.looping, props.settings.loopable);
+    this.renderLooping(props.looping);
     this.renderDeleteBar(props.holdStartTime, props.state);
     this.renderProgress(props.audioLength, props.audioPlayed, props.playbackStart);
   }
@@ -89,9 +94,8 @@ export class PadViewHandler {
     }
   }
 
-  private renderLooping(looping: boolean, loopable: boolean) {
-    this.loopingElement.hidden = !loopable;
-    this.loopingElement.style.color = looping ? "black" : "lightgrey";
+  private renderLooping(looping: boolean) {
+    this.loopingElement.setAttribute("aria-pressed", String(looping));
   }
 
   private renderDeleteBar(holdStartTime: number | null, state: PadState) {

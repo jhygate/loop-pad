@@ -18,7 +18,7 @@ export type PadStateDetails = {
 
 export type UserPadEvent =
   | "press"
-  | "double-press"
+  | "toggle-loop"
   | "held"
 
 export type ControllerPadEvent =
@@ -47,8 +47,7 @@ const HELD_STATES: PadState[] = ["recorded", "playing"];
 
 const rules: Rule[] = [
   {
-    from: "*", event: "double-press",
-    when: ({ ctx }) => ctx.settings.loopable,
+    from: "*", event: "toggle-loop",
     to: ({ state, looping }) => ({ state, looping: !looping })
   },
   {
@@ -119,11 +118,6 @@ const rules: Rule[] = [
     from: "playing", event: "press",
     to: ({ ctx }) => ctx.settings.playingPressBehavior === "stop" ? "recorded" : "playing"
   },
-  {
-    from: "playing", event: "double-press",
-    when: ({ ctx }) => !ctx.settings.loopable,
-    to: ({ ctx }) => ctx.settings.playingPressBehavior === "stop" ? "recorded" : "playing"
-  },
 
   {
     from: "playing", event: "loop-end",
@@ -146,8 +140,7 @@ function getNextStateDetails(
   );
 
   const next = rule?.to(args) ?? state;
-  const details: PadStateDetails = typeof next === "string" ? { state: next, looping } : next;
-  return { state: details.state, looping: details.state === "empty" ? false : details.looping };
+  return typeof next === "string" ? { state: next, looping } : next;
 }
 
 export class PadStateMachine {
@@ -158,8 +151,8 @@ export class PadStateMachine {
     return this._looping;
   }
 
-  public disableLooping() {
-    this._looping = false;
+  public setLooping(looping: boolean) {
+    this._looping = looping;
   }
 
   public transition(event: PadEvent, ctx: PadContext) {

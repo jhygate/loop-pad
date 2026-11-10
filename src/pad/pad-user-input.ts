@@ -1,13 +1,10 @@
 import type { UserPadEvent } from "@/pad/pad-state-machine.js";
-import { DOUBLE_CLICK_TIME, HOLD_TO_DELETE_TIME } from "@/pad/pad-constants.js";
+import { HOLD_TO_DELETE_TIME } from "@/pad/pad-constants.js";
 
 export class PadUserInputHandler {
   private holdTimerId = -1;
   private holdStartTimeMs: number | null = null;
   private holdFired = false;
-
-  private clickCount = 0;
-  private clickResetTimerId = -1;
 
   constructor(
     element: HTMLElement,
@@ -24,17 +21,10 @@ export class PadUserInputHandler {
   }
 
   private onPointerDown() {
-    this.clickCount += 1;
     this.holdStartTimeMs = performance.now();
     this.holdFired = false;
     this.onChange();
 
-    if (this.clickResetTimerId === -1) {
-      this.clickResetTimerId = setTimeout(() => {
-        this.clickCount = 0;
-        this.clickResetTimerId = -1;
-      }, DOUBLE_CLICK_TIME);
-    }
     this.holdTimerId = setTimeout(() => {
       this.holdFired = true;
       this.onGesture("held");
@@ -45,8 +35,7 @@ export class PadUserInputHandler {
     this.cancelHold();
     if (this.holdFired) return;
 
-    if (this.clickCount === 1) this.onGesture("press");
-    else if (this.clickCount === 2) this.onGesture("double-press");
+    this.onGesture("press");
   }
 
   private cancelHold() {

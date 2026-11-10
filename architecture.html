@@ -354,13 +354,13 @@
       </g>
     </svg>
     </div>
-    <figcaption>The full lifecycle. Not drawn as an edge: <code>double-press</code> toggles looping from any state without changing it. With native looping, <code>loop-end</code> fires only when looping is off and a pass finishes — loops themselves never generate events.</figcaption>
+    <figcaption>The full lifecycle. Not drawn as an edge: <code>toggle-loop</code> (the loop button) toggles looping from any state without changing it. With native looping, <code>loop-end</code> fires only when looping is off and a pass finishes — loops themselves never generate events.</figcaption>
   </figure>
 
   <table>
     <thead><tr><th>Event</th><th>Fired by</th><th>Meaning</th></tr></thead>
     <tbody>
-      <tr><td><code>press / double-press / held</code></td><td>your finger</td><td>the only human inputs; everything else is machinery</td></tr>
+      <tr><td><code>press / held / toggle-loop</code></td><td>your finger</td><td>the only human inputs; everything else is machinery</td></tr>
       <tr><td><code>ready-to-record / -end / -play</code></td><td>boundary timer</td><td>a wait the plan scheduled has elapsed (cosmetic for play — audio was already scheduled sample-exact)</td></tr>
       <tr><td><code>input-detected</code></td><td>InputGate</td><td>first signal above the trigger margin: the virtual press</td></tr>
       <tr><td><code>processing-recording-complete</code></td><td>decoder</td><td>take decoded, sliced, quantised</td></tr>

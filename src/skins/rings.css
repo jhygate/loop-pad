@@ -1,6 +1,7 @@
 [data-skin="rings"] .pad-container {
   --ring: 8cqw;
   border-radius: 50%;
+  overflow: visible;
 }
 
 [data-skin="rings"] .pad-container::before {
@@ -74,8 +75,29 @@
 
 [data-skin="rings"] .pad-looping {
   position: absolute;
-  bottom: 15%;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: max(10px, 8cqw);
+  top: 14.6%;
+  left: 85.4%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22cqw;
+  height: 22cqw;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  color: rgb(10 10 10 / 0.3);
+  font-size: max(10px, 11cqw);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+[data-skin="rings"] .pad-looping[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+[data-skin="rings"] .pad-looping:active {
+  transform: translate(calc(-50% + 2px), calc(-50% + 2px));
+  box-shadow: 1px 1px 0 var(--ink);
 }

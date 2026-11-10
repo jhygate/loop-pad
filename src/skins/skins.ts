@@ -1,7 +1,7 @@
 const SKINS = [
-  { id: "plain", label: "Plain" },
-  { id: "brutal", label: "Brutal" },
   { id: "rings", label: "Rings" },
+  { id: "brutal", label: "Brutal" },
+  { id: "plain", label: "Plain" },
 ] as const;
 
 type SkinId = (typeof SKINS)[number]["id"];
@@ -30,7 +30,7 @@ function initialSkin(): SkinId {
   const fromUrl = new URLSearchParams(location.search).get("skin");
   if (isSkin(fromUrl)) return fromUrl;
   const stored = readStoredSkin();
-  return isSkin(stored) ? stored : "plain";
+  return isSkin(stored) ? stored : "rings";
 }
 
 export function initSkinPicker(menuId: string) {
