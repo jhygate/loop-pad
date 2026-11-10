@@ -101,3 +101,49 @@
   transform: translate(calc(-50% + 2px), calc(-50% + 2px));
   box-shadow: 1px 1px 0 var(--ink);
 }
+
+[data-skin="rings"] #pad-settings-dialog {
+  --s-radius: 28px;
+  --s-control-radius: 999px;
+  --s-chip-radius: 50%;
+}
+
+[data-skin="rings"] .settings-head {
+  padding: 18px 20px 14px 24px;
+}
+
+[data-skin="rings"] .settings-body {
+  padding: 0 24px 24px;
+}
+
+[data-skin="rings"] .settings-close {
+  width: 40px;
+  height: 40px;
+}
+
+[data-skin="rings"] .settings-close:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+[data-skin="rings"] .toolbar button {
+  border-radius: 999px;
+  padding: 12px 22px;
+}
+
+[data-skin="rings"][data-picking] .pad-container::before {
+  border-style: dashed;
+  border-color: var(--hot);
+}
+
+[data-skin="rings"][data-picking] .pad-container {
+  cursor: pointer;
+}
+
+[data-skin="rings"][data-picking] .pad-container:hover {
+  transform: scale(1.04);
+}
+
+[data-skin="rings"][data-picking] .pad-icon {
+  color: var(--hot);
+}

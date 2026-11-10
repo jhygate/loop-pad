@@ -1,7 +1,7 @@
 import { Metronome } from "@/metronome/metronome.js";
-import { settingsPressed } from "@/settings/settings-modal.js";
+import { settingsPressed, settingsShell, settingsRow, numberControl } from "@/settings/settings-modal.js";
 import { effect } from "@/signals.js";
-import { playIcon, pauseIcon } from "@/pad/pad-view.js";
+import { playIcon, pauseIcon, gearIcon } from "@/pad/pad-view.js";
 import { saveMetronome } from "@/persistence.js";
 
 export class MetronomeView {
@@ -49,19 +49,12 @@ export class MetronomeView {
   }
 
   private openSettings() {
-    this.dialog.innerHTML = `
-      <form method="dialog">
-        <div style="display: flex; flex-direction: column;">
-          <label>BPM
-            <input type="number" name="bpm" min="20" max="300" step="1" value="${this.metronome.currentBpm}">
-          </label>
-          <label>Beats/bar
-            <input type="number" name="beatsPerBar" min="1" max="16" step="1" value="${this.metronome.currentBeatsPerBar}">
-          </label>
-          <button>Close</button>
-        </div>
-      </form>
-    `;
+    this.dialog.innerHTML = settingsShell("Metronome", `
+      <section class="settings-section">
+        ${settingsRow("Tempo", numberControl("bpm", this.metronome.currentBpm, 'min="20" max="300" step="1"', "BPM"))}
+        ${settingsRow("Beats per bar", numberControl("beatsPerBar", this.metronome.currentBeatsPerBar, 'min="1" max="16" step="1"'))}
+      </section>
+    `);
     this.dialog.showModal();
 
     const form = this.dialog.querySelector("form");
@@ -82,7 +75,7 @@ export class MetronomeView {
     this.labelElement.textContent = `${this.metronome.currentBpm} BPM`;
     this.padElement.dataset.state = this.metronome.isRunning ? "playing" : "recorded";
 
-    const icon = settingsPressed.value ? "settings" : this.metronome.isRunning ? pauseIcon : playIcon;
+    const icon = settingsPressed.value ? gearIcon : this.metronome.isRunning ? pauseIcon : playIcon;
     if (icon !== this.renderedIcon) {
       this.iconElement.innerHTML = icon;
       this.renderedIcon = icon;

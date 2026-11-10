@@ -7,60 +7,99 @@ import { listAudioInputs } from "@/input-devices.js";
 export const settingsPressed = signal(false);
 export const selectedPad = signal<number | null>(null);
 
+type Section = "playback" | "recording" | "snap" | "advanced";
+
 type SettingsField =
-  | { kind: "checkbox"; name: keyof PadSettings; label: string }
-  | { kind: "number"; name: keyof PadSettings; label: string; step: number; min?: number }
-  | { kind: "range"; name: keyof PadSettings; label: string; min: number; max: number; step: number }
-  | { kind: "select"; name: keyof PadSettings; label: string; options: { value: string; label: string }[] };
+  | { kind: "checkbox"; section: Section; name: keyof PadSettings; label: string }
+  | { kind: "number"; section: Section; name: keyof PadSettings; label: string; step: number; min?: number; unit?: string }
+  | { kind: "range"; section: Section; name: keyof PadSettings; label: string; min: number; max: number; step: number; unit?: string }
+  | { kind: "select"; section: Section; name: keyof PadSettings; label: string; options: { value: string; label: string }[] };
 
 const FIELDS: SettingsField[] = [
-  { kind: "checkbox", name: "sync", label: "Sync" },
+  { kind: "checkbox", section: "playback", name: "sync", label: "Sync" },
   {
-    kind: "select", name: "startTrigger", label: "Start recording on",
+    kind: "select", section: "playback", name: "playingPressBehavior", label: "Press while playing",
+    options: [{ value: "stop", label: "Stop" }, { value: "restart", label: "Restart" }],
+  },
+  {
+    kind: "select", section: "recording", name: "startTrigger", label: "Start recording on",
     options: [{ value: "press", label: "Press" }, { value: "sound", label: "First sound" }],
   },
   {
-    kind: "select", name: "endTrigger", label: "End recording at",
+    kind: "select", section: "recording", name: "endTrigger", label: "Stop recording at",
     options: [{ value: "press", label: "Press" }, { value: "sound", label: "Last sound" }],
   },
-  { kind: "number", name: "triggerMarginDb", label: "Trigger margin (dB)", step: 1 },
-  { kind: "number", name: "releaseMarginDb", label: "Release margin (dB)", step: 1 },
-  { kind: "number", name: "debounceFrames", label: "Debounce (frames)", step: 1, min: 1 },
-  { kind: "number", name: "floorClampDb", label: "Floor clamp (dBFS)", step: 1 },
-  { kind: "range", name: "recordStartBackPct", label: "Record start snap back (%)", min: 0, max: 100, step: 1 },
-  { kind: "range", name: "recordEndBackPct", label: "Record end snap back (%)", min: 0, max: 100, step: 1 },
-  { kind: "range", name: "playStartBackPct", label: "Play snap back (%)", min: 0, max: 100, step: 1 },
-  {
-    kind: "select", name: "playingPressBehavior", label: "Play behavior",
-    options: [{ value: "stop", label: "Stop" }, { value: "restart", label: "Restart" }],
-  },
-  { kind: "number", name: "audioThreshold", label: "Audio threshold", step: 0.01 },
-  { kind: "checkbox", name: "thresholdStart", label: "Threshold start" },
-  { kind: "checkbox", name: "thresholdEnd", label: "Threshold end" },
+  { kind: "range", section: "snap", name: "recordStartBackPct", label: "Record start", min: 0, max: 100, step: 1, unit: "%" },
+  { kind: "range", section: "snap", name: "recordEndBackPct", label: "Record end", min: 0, max: 100, step: 1, unit: "%" },
+  { kind: "range", section: "snap", name: "playStartBackPct", label: "Play start", min: 0, max: 100, step: 1, unit: "%" },
+  { kind: "number", section: "advanced", name: "triggerMarginDb", label: "Trigger margin", step: 1, unit: "dB" },
+  { kind: "number", section: "advanced", name: "releaseMarginDb", label: "Release margin", step: 1, unit: "dB" },
+  { kind: "number", section: "advanced", name: "debounceFrames", label: "Debounce", step: 1, min: 1, unit: "frames" },
+  { kind: "number", section: "advanced", name: "floorClampDb", label: "Floor clamp", step: 1, unit: "dBFS" },
+  { kind: "number", section: "advanced", name: "audioThreshold", label: "Audio threshold", step: 0.01 },
+  { kind: "checkbox", section: "advanced", name: "thresholdStart", label: "Threshold start" },
+  { kind: "checkbox", section: "advanced", name: "thresholdEnd", label: "Threshold end" },
 ];
+
+const closeIcon = `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="display:block"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+
+export function settingsShell(title: string, body: string): string {
+  return `
+    <form method="dialog" class="settings-form">
+      <header class="settings-head">
+        <h2 class="settings-title">${title}</h2>
+        <button class="settings-close" value="close" aria-label="Close">${closeIcon}</button>
+      </header>
+      <div class="settings-body" tabindex="-1" autofocus>${body}</div>
+    </form>
+  `;
+}
+
+export function settingsRow(label: string, control: string): string {
+  return `<label class="setting-row"><span class="setting-label">${label}</span>${control}</label>`;
+}
+
+export function numberControl(name: string, value: number, attrs: string, unit?: string): string {
+  return `<span class="setting-number">
+      <input type="number" name="${name}" value="${value}" ${attrs}>
+      <span class="setting-unit">${unit ?? ""}</span>
+    </span>`;
+}
+
+function rangeRow(label: string, name: string, attrs: string, value: number, unit = "", scale = 1): string {
+  return `<label class="setting-row setting-range">
+      <span class="setting-label">${label}</span>
+      <output data-for="${name}" data-unit="${unit}" data-scale="${scale}"></output>
+      <input type="range" name="${name}" ${attrs} value="${value}">
+    </label>`;
+}
 
 function fieldMarkup(field: SettingsField, settings: PadSettings): string {
   const value = settings[field.name];
 
   switch (field.kind) {
     case "checkbox":
-      return `<label>${field.label}<input type="checkbox" name="${field.name}"${value ? " checked" : ""}></label>`;
+      return settingsRow(field.label, `<input type="checkbox" class="switch" name="${field.name}"${value ? " checked" : ""}>`);
     case "number":
-      return `<label>${field.label}
-          <input type="number" name="${field.name}" step="${field.step}"${field.min === undefined ? "" : ` min="${field.min}"`} value="${value}">
-        </label>`;
+      return settingsRow(field.label, numberControl(
+        field.name, Number(value), `step="${field.step}"${field.min === undefined ? "" : ` min="${field.min}"`}`, field.unit));
     case "range":
-      return `<label>${field.label}
-          <input type="range" name="${field.name}" min="${field.min}" max="${field.max}" step="${field.step}" value="${value}">
-        </label>`;
+      return rangeRow(field.label, field.name, `min="${field.min}" max="${field.max}" step="${field.step}"`, Number(value), field.unit);
     case "select":
-      return `<label>${field.label}
-          <select name="${field.name}">
-            ${field.options.map(option =>
-        `<option value="${option.value}"${value === option.value ? " selected" : ""}>${option.label}</option>`).join("")}
-          </select>
-        </label>`;
+      return `<div class="setting-row">
+          <span class="setting-label">${field.label}</span>
+          <span class="segmented">
+            ${field.options.map(option => `<label>
+                <input type="radio" name="${field.name}" value="${option.value}"${value === option.value ? " checked" : ""}>
+                <span>${option.label}</span>
+              </label>`).join("")}
+          </span>
+        </div>`;
   }
+}
+
+function sectionFields(section: Section, settings: PadSettings): string {
+  return FIELDS.filter(field => field.section === section).map(field => fieldMarkup(field, settings)).join("");
 }
 
 function deviceOptions(devices: MediaDeviceInfo[], selectedId: string): string {
@@ -77,30 +116,48 @@ function deviceOptions(devices: MediaDeviceInfo[], selectedId: string): string {
 
 function getFilledTemplate(pad: Pad, allPadIds: number[], devices: MediaDeviceInfo[]) {
   const s = pad.getSettings();
-  const peerCheckboxes = allPadIds
+  const peerChips = allPadIds
     .filter(id => id !== pad.id)
-    .map(id => `<label><input type="checkbox" name="recordSource" value="${id}"${s.recordSources.includes(id) ? " checked" : ""}> Pad ${id}</label>`)
+    .map(id => `<label class="chip">
+        <input type="checkbox" name="recordSource" value="${id}"${s.recordSources.includes(id) ? " checked" : ""}>
+        <span>${id}</span>
+      </label>`)
     .join("");
 
-  return `
-    <form method="dialog">
-      <div style="display: flex; flex-direction: column;">
-        ${FIELDS.map(field => fieldMarkup(field, s)).join("")}
-        <label>Volume
-          <input type="range" name="volume" min="0" max="${pad.maxVolume}" step="0.01" value="${s.volume}">
-        </label>
-        <fieldset data-role="record-sources">
-          <legend>Record from</legend>
-          <label>Microphone<input type="checkbox" name="recordMic"${s.recordMic ? " checked" : ""}></label>
-          <label>Input device
-            <select name="inputDeviceId">${deviceOptions(devices, s.inputDeviceId)}</select>
-          </label>
-          ${peerCheckboxes}
-        </fieldset>
-        <button>Close</button>
-      </div>
-    </form>
-  `;
+  return settingsShell(`<span class="settings-badge">${pad.id}</span>Pad settings`, `
+    <section class="settings-section">
+      <h3 class="settings-section-title">Playback</h3>
+      ${rangeRow("Volume", "volume", `min="0" max="${pad.maxVolume}" step="0.01"`, s.volume, "%", 100)}
+      ${sectionFields("playback", s)}
+    </section>
+    <section class="settings-section">
+      <h3 class="settings-section-title">Recording</h3>
+      ${sectionFields("recording", s)}
+      <fieldset class="settings-sources" data-role="record-sources">
+        ${settingsRow("Microphone", `<input type="checkbox" class="switch" name="recordMic"${s.recordMic ? " checked" : ""}>`)}
+        ${settingsRow("Input device", `<select name="inputDeviceId">${deviceOptions(devices, s.inputDeviceId)}</select>`)}
+        <div class="setting-row setting-stack">
+          <span class="setting-label">Also record pads</span>
+          <span class="chips">${peerChips}</span>
+        </div>
+      </fieldset>
+    </section>
+    <section class="settings-section">
+      <h3 class="settings-section-title">Snap back</h3>
+      ${sectionFields("snap", s)}
+    </section>
+    <details class="settings-advanced">
+      <summary class="settings-section-title">Advanced</summary>
+      ${sectionFields("advanced", s)}
+    </details>
+  `);
+}
+
+function refreshOutputs(form: HTMLFormElement) {
+  for (const output of form.querySelectorAll<HTMLOutputElement>("output[data-for]")) {
+    const input = form.elements.namedItem(output.dataset.for) as HTMLInputElement;
+    output.value = `${Math.round(Number(input.value) * Number(output.dataset.scale))}${output.dataset.unit}`;
+  }
 }
 
 function readSettings(form: HTMLFormElement): PadSettings {
@@ -150,7 +207,19 @@ export class SettingsModal {
 
     const button = document.getElementById(settingsButtonId);
     button.addEventListener("click", () => {
-      settingsPressed.value = true;
+      settingsPressed.value = !settingsPressed.value;
+    });
+    effect(() => {
+      const picking = settingsPressed.value;
+      document.documentElement.toggleAttribute("data-picking", picking);
+      button.textContent = picking ? "Cancel" : "Settings";
+      button.setAttribute("aria-pressed", String(picking));
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && settingsPressed.value) settingsPressed.value = false;
+    });
+    this.dialog.addEventListener("click", event => {
+      if (event.target === this.dialog) this.dialog.close();
     });
   }
 
@@ -162,7 +231,9 @@ export class SettingsModal {
     this.dialog.showModal();
 
     const form = this.dialog.querySelector("form");
+    refreshOutputs(form);
     form.addEventListener("input", () => {
+      refreshOutputs(form);
       pad.setSettings(readSettings(form));
     });
 

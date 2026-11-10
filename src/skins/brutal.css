@@ -197,33 +197,66 @@
   background: var(--go);
 }
 
-:is([data-skin="brutal"], [data-skin="rings"]) dialog {
-  border: 4px solid var(--ink);
-  padding: 24px;
-  box-shadow: 12px 12px 0 var(--ink);
+:is([data-skin="brutal"], [data-skin="rings"]) #pad-settings-dialog {
+  --s-ink: var(--ink);
+  --s-muted: rgb(10 10 10 / 0.5);
+  --s-line: rgb(10 10 10 / 0.12);
+  --s-accent: var(--hot);
+  --s-on: var(--ink);
+  --s-switch-on: var(--hot);
+  --s-border-width: 3px;
+  --s-border: var(--s-border-width) solid var(--ink);
+  --s-radius: 0;
+  --s-control-radius: 0;
+  --s-chip-radius: 0;
+  --s-shadow: 12px 12px 0 var(--ink);
+  --s-control-shadow: 3px 3px 0 var(--ink);
+  border-width: 4px;
   font-family: "Space Grotesk", sans-serif;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) #pad-settings-dialog::backdrop {
+  background: rgb(10 10 10 / 0.7);
+  backdrop-filter: none;
+}
+
+:is([data-skin="brutal"], [data-skin="rings"]) .settings-title {
+  font-family: Inter, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
+}
+
+[data-skin="brutal"] .settings-head {
+  background: var(--ink);
+  color: #fff;
+  border-bottom: 0;
+}
+
+[data-skin="brutal"] .settings-badge {
+  background: var(--hot);
+}
+
+[data-skin="brutal"] .settings-close {
+  border-color: #fff;
+  box-shadow: none;
   color: var(--ink);
 }
 
-:is([data-skin="brutal"], [data-skin="rings"]) dialog::backdrop {
-  background: rgb(10 10 10 / 0.7);
+:is([data-skin="brutal"], [data-skin="rings"]) .settings-hint {
+  color: var(--hot);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 13px;
 }
 
-:is([data-skin="brutal"], [data-skin="rings"]) dialog :is(input:not([type="checkbox"], [type="range"]), select, button) {
-  border: 3px solid var(--ink);
-  padding: 6px 10px;
-  font: inherit;
-  font-weight: 700;
-  background: #fff;
-  box-shadow: 3px 3px 0 var(--ink);
+:is([data-skin="brutal"], [data-skin="rings"]) #settings-button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
 }
 
-:is([data-skin="brutal"], [data-skin="rings"]) dialog input[type="checkbox"] {
-  accent-color: var(--go);
-}
-
-:is([data-skin="brutal"], [data-skin="rings"]) dialog input[type="range"] {
-  accent-color: var(--hot);
+[data-skin="brutal"][data-picking] .pad-container {
+  border-style: dashed;
 }
 
 [data-skin="brutal"] .pad-header {
